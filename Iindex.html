@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>K&F — Smart Invoice Generator App</title>
+    <style>
+        :root {
+            --primary: #04433b;
+            --primary-dark: #022c27;
+            --accent: #d97706;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+            -webkit-tap-highlight-color: rgba(0,0,0,0);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 60px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #04433b 0%, #06142e 100%);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-bottom: 4px solid var(--accent);
+        }
+        .navbar h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+        .navbar span {
+            font-size: 12px;
+            color: #fef3c7;
+            font-weight: 600;
+        }
+
+        .app-container {
+            max-width: 1300px;
+            margin: 20px auto;
+            padding: 0 15px;
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 1000px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-panel {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+        .form-panel h2 {
+            font-size: 16px;
+            color: var(--primary);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #334155;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            font-size: 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            background: #ffffff;
+            color: #0f172a;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .items-header {
+            display: grid;
+            grid-template-columns: 2.5fr 0.9fr 1fr 1.1fr auto;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        .item-row {
+            display: grid;
+            grid-template-columns: 2.5fr 0.9fr 1fr 1.1fr auto;
+            gap: 6px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+        .i-total-display {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: right;
+            padding-right: 4px;
+        }
+
+        button {
+            cursor: pointer;
+            -webkit-appearance: none;
+            touch-action: manipulation;
+        }
+
+        .btn-add {
+            background: #ecfdf5;
+            color: #059669;
+            border: 1.5px dashed #059669;
+            width: 100%;
+            margin-top: 8px;
+            padding: 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            border-radius: 6px;
+        }
+        .btn-add:active {
+            background: #d1fae5;
+        }
+
+        .btn-del {
+            background: #fef2f2;
+            color: #ef4444;
+            border: none;
+            padding: 10px 12px;
+            font-size: 13px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .btn-next {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #f59e0b;
+            padding: 6px 10px;
+            font-size: 11px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, #04433b 0%, #065f46 100%);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            font-size: 15.5px;
+            font-weight: 700;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(4, 67, 59, 0.25);
+            margin-top: 18px;
+        }
+
+        .preview-wrapper {
+            background: white;
+            border-radius: 8px;
+            padding: 30px 30px 55px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            position: relative;
+            min-height: 800px;
+        }
+
+        .inv-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+        
+        .inv-logo-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .inv-logo-text h1 {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.1;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+        .inv-logo-text .sub-intl {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: 3px;
+            display: block;
+            margin-bottom: 3px;
+        }
+        .inv-logo-text .sub-concern {
+            font-size: 10px;
+            font-weight: 700;
+            color: #475569;
+            letter-spacing: 0.5px;
+            display: block;
+        }
+
+        .inv-top-right {
+            text-align: right;
+        }
+        .inv-top-right h2 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+        }
+        .inv-meta-line {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        .inv-address-strip {
+            background: #f0fdf4;
+            border: 1px solid #a7f3d0;
+            border-left: 4px solid var(--accent);
+            padding: 10px 14px;
+            border-radius: 5px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+        }
+
+        .inv-cust-box {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .inv-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            font-size: 12px;
+        }
+        .inv-table th {
+            background: #04433b !important;
+            color: #ffffff !important;
+            padding: 9px 8px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            border: 1px solid #04433b !important;
+        }
+        .inv-table td {
+            padding: 9px 8px;
+            border: 1px solid var(--border);
+            vertical-align: middle;
+        }
+        .inv-table tr:nth-child(even) td {
+            background: #f8fafc !important;
+        }
+
+        .inv-summary {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        .inv-words-panel {
+            flex: 1.3;
+        }
+        .words-box {
+            background: #f0fdf4 !important;
+            border: 1px solid #a7f3d0;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+        .terms-box {
+            font-size: 10.5px;
+            line-height: 1.5;
+            color: #475569;
+        }
+
+        .inv-calc-panel {
+            flex: 0.9;
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            overflow: hidden;
+            align-self: flex-start;
+        }
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 12px;
+            font-size: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .calc-row:last-child {
+            border-bottom: none;
+        }
+        .calc-total {
+            background: #04433b !important;
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+        .calc-paid {
+            background: #ecfdf5 !important;
+            color: #059669 !important;
+            font-weight: 700;
+        }
+        .calc-due {
+            background: #fef2f2 !important;
+            color: #991b1b !important;
+            font-weight: 700;
+        }
+
+        .signatures-area {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 45px;
+            padding: 0 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+            align-items: flex-end;
+        }
+        .sig-box {
+            width: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            text-align: center;
+        }
+        .sig-img {
+            max-height: 32px;
+            width: auto;
+            margin: 0 auto -2px auto;
+            display: block;
+            pointer-events: none;
+        }
+        .sig-line {
+            border-top: 1.5px solid var(--primary);
+            width: 100%;
+            padding-top: 6px;
+            text-align: center;
+        }
+
+        .inv-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #04433b !important;
+            color: #fef3c7 !important;
+            text-align: center;
+            padding: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        @media print {
+            body { background: white !important; padding: 0 !important; }
+            .navbar, .form-panel, .no-print { display: none !important; }
+            .app-container { display: block !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            .preview-wrapper { box-shadow: none !important; border: none !important; padding: 0 0 50px 0 !important; width: 100% !important; }
+            .inv-table th, .calc-total, .inv-footer { background-color: #04433b !important; color: white !important; }
+            .inv-address-strip, .words-box, .calc-paid { background-color: #f0fdf4 !important; }
+            .calc-due { background-color: #fef2f2 !important; }
+            .inv-footer { border-radius: 0 !important; }
+            @page { size: A4; margin: 12mm; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar no-print">
+    <div>
+        <h1>K&amp;F SMART BILLING PORTAL</h1>
+        <span>Safari iOS &amp; Mobile POS</span>
+    </div>
+    <div style="text-align: right;">
+        <span style="background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 20px; font-size: 11px;">⚡ iPhone 16 Pro Verified</span>
+    </div>
+</div>
+
+<div class="app-container">
+    <div class="form-panel no-print">
+        <h2>
+            <span>🛠️ ইনভয়েস এন্ট্রি ফর্ম</span>
+            <button type="button" class="btn-next" onclick="nextSerial()">+ পরবর্তী ইনভয়েস (Next No)</button>
+        </h2>
+        
+        <div class="grid-2">
+            <div class="form-group">
+                <label>ব্র্যান্ড নির্বাচন করুন:</label>
+                <select id="brandInput" class="form-control" onchange="calc()">
+                    <option value="INTERNATIONAL">K&amp;F INTERNATIONAL</option>
+                    <option value="IMPEX">K&amp;F IMPEX</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>ইনভয়েস নম্বর (অটো সেভ):</label>
+                <input type="text" id="invNoInput" class="form-control" value="INV-2026-01" oninput="calc()">
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label>তারিখ (Date - Auto):</label>
+                <input type="text" id="dateInput" class="form-control" placeholder="DD / MM / YYYY" oninput="calc()">
+            </div>
+            <div class="form-group">
+                <label>মোবাইল নম্বর (Phone):</label>
+                <input type="text" id="phoneInput" class="form-control" placeholder="018XX-XXXXXX" oninput="calc()">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>গ্রাহকের নাম (Buyer Name / M/s):</label>
+            <input type="text" id="nameInput" class="form-control" placeholder="ক্রেতা বা প্রতিষ্ঠানের নাম" oninput="calc()">
+        </div>
+
+        <div class="form-group">
+            <label>ঠিকানা (Address):</label>
+            <input type="text" id="addressInput" class="form-control" placeholder="গ্রাহকের ঠিকানা" oninput="calc()">
+        </div>
+
+        <h3 style="font-size:13px; margin: 16px 0 8px; color:var(--primary); font-weight:800;">📦 পণ্য সমূহ (Products &amp; Items):</h3>
+        
+        <div class="items-header">
+            <span>পণ্যের বিবরণ (Description)</span>
+            <span>পরিমাণ (Qty)</span>
+            <span>একক দর (Rate)</span>
+            <span style="text-align:right;">মোট (Total)</span>
+            <span></span>
+        </div>
+
+        <div id="itemsContainer"></div>
+
+        <button type="button" class="btn-add" onclick="addRow('', 1, 0)">+ নতুন আইটেম যোগ করুন (Add New Row)</button>
+
+        <div class="grid-2" style="margin-top: 18px;">
+            <div class="form-group">
+                <label>বিশেষ ছাড় (Discount ৳):</label>
+                <input type="number" id="discountInput" class="form-control" value="0" min="0" oninput="calc()">
+            </div>
+            <div class="form-group">
+                <label>অগ্রিম / পরিশোধিত (Paid Amount ৳):</label>
+                <input type="number" id="paidInput" class="form-control" value="0" min="0" oninput="calc()">
+            </div>
+        </div>
+
+        <button type="button" class="btn-print" onclick="printBill()">
+            🖨️ ইনভয়েস প্রিন্ট / পিডিএফ ডাউনলোড করুন (Print &amp; Save)
+        </button>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-wrapper" id="invoicePreview">
+        <div class="inv-top-bar">
+            <div class="inv-logo-box">
+                <svg width="65" height="65" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="44" fill="none" stroke="#d97706" stroke-width="3"/>
+                    <ellipse cx="50" cy="50" rx="20" ry="44" fill="none" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5,3"/>
+                    <line x1="6" y1="50" x2="94" y2="50" stroke="#04433b" stroke-width="2.2"/>
+                    <path d="M 22 75 Q 50 15 85 30" fill="none" stroke="#d97706" stroke-width="2.5"/>
+                    <polygon points="87,28 79,24 81,34" fill="#d97706"/>
+                </svg>
+                <div class="inv-logo-text">
+                    <h1>K&amp;F</h1>
+                    <span class="sub-intl" id="prevBrandSubtitle">INTERNATIONAL</span>
+                    <span class="sub-concern">A SISTER CONCERN OF KIDS &amp; FAMILY</span>
+                </div>
+            </div>
+
+            <div class="inv-top-right">
+                <h2>INVOICE</h2>
+                <div class="inv-meta-line">
+                    Invoice No: <span id="prevInvNo" style="color:var(--primary); font-weight:800;">INV-2026-01</span><br>
+                    Date: <span id="prevDate" style="font-weight:800;">05 / 07 / 2026</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="inv-address-strip">
+            <div>
+                <strong style="font-size:12px; color:var(--primary);">Kids &amp; Family (কিডস এন্ড ফ্যামিলি)</strong><br>
+                <span>Alhaj Chan Miah Tower (1st Floor), West Alley End, Shop No: 12 &amp; 13, Laksam, Comilla.</span>
+            </div>
+            <div style="text-align: right;">
+                <strong>Contact &amp; Helpline:</strong><br>
+                <span style="font-size:13px; font-weight:800; color:var(--primary);">📞 016 1014 5534</span>
+            </div>
+        </div>
+
+        <div class="inv-cust-box">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <span><strong>ক্রেতার নাম (M/s):</strong> <span id="prevName" style="color:var(--primary); font-weight:800; font-size:13px;">...............................................................</span></span>
+                <span><strong>মোবাইল:</strong> <span id="prevPhone">..............................</span></span>
+            </div>
+            <div><strong>ঠিকানা (Address):</strong> <span id="prevAddress">...............................................................................................</span></div>
+        </div>
+
+        <table class="inv-table">
+            <thead>
+                <tr>
+                    <th style="width: 7%; text-align: center;">SL</th>
+                    <th style="width: 53%;">COMMODITY DESCRIPTION (পণ্যের বিবরণ)</th>
+                    <th style="width: 12%; text-align: center;">QTY / UNIT</th>
+                    <th style="width: 14%; text-align: right;">UNIT PRICE (৳)</th>
+                    <th style="width: 14%; text-align: right;">TOTAL (৳)</th>
+                </tr>
+            </thead>
+            <tbody id="prevTableBody"></tbody>
+        </table>
+
+        <div class="inv-summary">
+            <div class="inv-words-panel">
+                <div class="words-box">
+                    <strong style="color:var(--primary);">কথায় (Amount in Words):</strong><br>
+                    <span id="prevWords" style="font-size:12px; font-weight:700; color:#0f172a;">Zero Taka Only.</span>
+                </div>
+                <div class="terms-box">
+                    <strong>শর্তাবলী ও নোট (Terms &amp; Conditions):</strong>
+                    <ul style="margin:4px 0 0 0; padding-left:18px;">
+                        <li>বিক্রিত পণ্য ফেরত নেওয়া হয় না (Goods once sold will not be taken back)।</li>
+                        <li>পণ্য ডেলিভারি নেওয়ার সময় পরিমাণ ও সিরিয়াল নম্বর যাচাই করে বুঝে নিন।</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="inv-calc-panel">
+                <div class="calc-row"><span>মোট বিল (Sub-Total):</span><strong id="prevSubtotal">৳ 0.00</strong></div>
+                <div class="calc-row"><span>বিশেষ ছাড় (Discount):</span><strong id="prevDiscount">৳ 0.00</strong></div>
+                <div class="calc-row calc-total"><span>প্রদেয় বিল (Net Payable):</span><strong id="prevNet">৳ 0.00</strong></div>
+                <div class="calc-row calc-paid"><span>জমা / অগ্রিম (Paid):</span><strong id="prevPaid">৳ 0.00</strong></div>
+                <div class="calc-row calc-due"><span>বর্তমান বকেয়া (Due):</span><strong id="prevDue">৳ 0.00</strong></div>
+            </div>
+        </div>
+
+        <div class="signatures-area">
+            <div class="sig-box">
+                <div style="font-size:13px; margin-bottom:20px; color:var(--primary);" id="prevSigName">-</div>
+                <div class="sig-line">গ্রাহকের স্বাক্ষর (Customer Sign)</div>
+            </div>
+            <div class="sig-box">
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIsAAAAtCAYAAACeXJgMAAABBmlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGCSYAACJgEGhty8kqIgdyeFiMgoBQYkkJhcXMCAGzAyMHy7BiIZGC7r4lGHC3CmpBYnA+kPQFxSBLQcaGQKkC2SDmFXgNhJEHYPiF0UEuQMZC8AsjXSkdhJSOzykoISIPsESH1yQRGIfQfItsnNKU1GuJuBJzUvNBhIRwCxDEMxQxCDO4MTGX7ACxDhmb+IgcHiKwMD8wSEWNJMBobtrQwMErcQYipAP/C3MDBsO1+QWJQIFmIBYqa0NAaGT8sZGHgjGRiELzAwcEVj2oGICxx+VQD71Z0hHwjTGXIYUoEingx5DMkMekCWEYMBgyGDGQBMpUCRBqmilgAAF4tJREFUeJztnHuUXFWd7z+/vfep6u4kPBLSiDxUZBSD6Egj6VeodHUnk4HMMCOU4tJBZLh6h+ugzmKJS9C2Z9QFV7w+5qrDMIoDoksa5oE4RpJOp0i6E9R2AElQgeAlELgB8oCku6rO2ft3/zin+kE6D5JwR2K+a/Xq7nP265z9Pb/n3ht+39Dba156yfa0nW+K7Ze7Yvu3KbU2voK979b3qwnyXz2A/48QCgVLuZyw5JyjbNV9BkODqBxDLnqf1uKHjWhfHCU/jqrRyd5wtlFmqvBaIBbVUcVsFDhVJTSjjCGmbALbguhswInodjXM8spDrBjeTPp+NevfAMEV2s8mch1oPJwMrP1Z/foexzxR/9C9h8noRaAXNmwQ5s1TNmyYuN/f7yeP4feFLOMT4no6OhW+JrncO7Ra2yCKUUNNg34xrBz+ri12fEOMWawhvAB4IBbhbGAH6IiqNGdtehG2qmpTWk6aEJ0hxszToE/mnTln9CernwGgVDL093u7sO18cfYH5KIZOlb7vB8cupbeXkNf33RkqY/55RBmuvkUCgXDzp3CyIhnz8Q8oMYPLxQKjnI5oVBwztY+irE34CzUap9MVq69fnKZaHFnS1B/tAQZSwaG19absMX2hwS9dbz8ZCxZkmfZsipAvjD/9d7Zn+LcXDNWfVPt3vseGe+/tbXRNblfYeUUTfz53jYNsXz5C4jsToReDH0HPqn7jdK8nH3+mA6Eoyw4rzJK0CZx5q1oGE3Mzm801o49dmzhws309YXDmyzZRM0ozj++Ku428rlurcVrJEmuTVatK5N+vQooLS0RM2fmKZd3AlDCQon8jk1v8ME9QtA7k9POeC8jIzBzptLcnE5yKqot4FlyzlEudr/F2KNt4t9UHRx+DLCUStY9/9RN5POXUK1ek6wc/sK+xhx1dbZo3l1HXLsnGRj+IqWSzfraM1pbG4miY2iMqwCouEj1+KD2IkHPVGQOSgTURNiF6k5F5gm8EcGiVBFmETmI452J8GZcspNlP90JBHeQ0/G7ivQjKJcTt7BzfsXKbQInh2r80TCw5mtZmcm2gjAyEgNxagD3wd0thpH+2BfbLiTnII67ePz+kxgZeXy3uvW/Y42y/ycbst5sfeoKGvKXUKn+JhkNX85Uj5CquQmMS8H2P1SjdxC511OLR4EvsmXLnj7sVE2VSrno+c33qvg3qrcPCXoayEyFUdDHQR4X2IxwfFbvnSryNLADaMBZQTWHAon3ijxJ7EZZMfxC/X0ejmRJJ/JDLVH0WP5dKnyLELaQUAjloXUowrtTG2JSnboqkHH7oQWbXWrAChrrM+Ry26fpT6mTsyEfGNO0fsik9uLW2RLMVfiAwVzLuuExTj45lUSTkRHFdbe3qTF3ErSZsYoHXtznE/di6OuvaXf7cSAzRenAOYMA3s9C5UVENxIkp6JzUDlOhKMFjkG1hsgvicNtgbBZRE4XY65BNcJ7YZKpcriRJX2wUilnH3vqf2k+/z+kFo+4WvXPK6t/volCwSHlBPYozne3H0S8GAsq/8mP1mzbL3UAqHMGkCg2F2pjdAqV6k9qPvpXwNDfP9UeaWmJKJdjW2y7CDG3CtKgQS8UCWcq+gDAuNqbDn2E6NzWM2Oj8/PBzAyqjQT/9hD0dEG2gr4B5eGAjwW73hh90qgZMBIqY5GJcWO7uHtkFKBhwYKTk1xIyZJvqKtpA+jhRBahhIES7vmnbqKp4RIdq96bJDsviFc/sH1cxB9Iuyiaimv2og6mIpUsqkYuwhgC0k+5nNDSEmUqL0U6rth2tRXFun5Uvcb+Ir9q+F+AfxkvNx1BM0/KdncuUWfvdD65ujqw5n9nd9fvaWjTMv1DLRHbTg1+6/89DhFQrRC9WB+nwuEkWQoFS385iYqbv6oN+Ut0rDrsq/JnrHlgeyYNDoQoKRRAR/dZrtZYU3ZtFyOza+K3u+72NkQ6qFR2GCu/CgBLl3pGRrJ2VRBJouKCs4IJtyFC8MlHw6q1d2akqo95Dx5TX2BJ51yJ+WegiaB/w+LW79G2bjurCqnd1NysbNkiu0mmef1K36QnPGHE848jgWKn35OPfHiQJZMatqv9Om3MX6nV6oO+Zi5izept2de3T7WxTxjZd/S1VqvieBbkVGpR0Jz+uWnMz9Bdo99JBtcOTYmp9PYaRLShq+11iYS7Jcq9Rqtjnwsr1329Lm323lkv0IethbcichxxrBg52ao52/dxD6Vm2R91OQkpRZwKQUBIGNs5RV2+qsPPAJRKlnI5scWOP5acu5pabbMluZjVq5+mVLJ7CHgdCPYzzCCCKjbv70T0cq3VQhCzDpBJ0dH6b01EPkM+d4JUq9/wK9d9OnuefU9yX58CEhl5DNVPY4wgxhmvsw/g2XaHouTcFGn0aieL0N8fKBSOw8rnCIyq10trK+57eH8NUSZcXcPeCBH2I4paLntR3QogYheItcdq4p8IK4duBCbsjt5eoa8P29X2OXLRZVqt/iLeUf1YViaN++wbSqlkKiuGntBgU72mqmJNdZ81ezG75cjqKklD/Z3lsA12chHDokUz9mNgv9NwLv6eNOTPwteu8SuHlu+FKHVX0FAoOAoFRzoxgYm4yfQfkLBzL0PQ8bZUBtLIR6iAqCBDQJaDgUzaqVnU9m7J564hTp4Tb65gZCSL8WQh/lLJ0tIS0dISZW3vicyCCzMwBoJu04SNAMybtyfCCX0E+vrClPZ7sw8msfmsXD6LG43DNUhldgV28cokrV5ppJFXZB5jlduSivkWu7umhlJJsms6Xq9cniizpHMuSYiy5N9E3GQShLB3G6K5rADG0BhS2SCIiJrMo1lVMDDep0rC+dLgCLX4m37V0H0UCg3QVxv32lKy74nwk+dJVZkl1qA+eShZOZy62qmamorME7PFjkWgiV85PDh+r5z9zmkFD4I4jKtLFgHUVe5Zvane6V5fxu8eBNDGuTOPj2vJz5OBofdTKlkKBcPCcvp1pqI10N+f1uhpOZp4ZmOUi18TgrxXxJypwZ8iNZ2LkTzdHeskcHV87tAvuZuIXjxr6r2ZCrCXeEcJ6EfRjaiCSESSBLHmyfF6mbGd65n/B8FG5+lY9bd+R/U6AMrlSjphKaFsT/t5olyKiFHkEa/chIw9z4qRHeNdZm68CdqECAJbJ72bqRg3mnsNsuIGEXO6K3Z+HyN5Cf7J2IUbqeZ3hlp8oliDiu5m672avSEFGHvi2S3uhGO7XbHjw0l/f2oblCcKRV0dZ6TLDfRikE518Xr18qgIrwEfUO4OEu4nSIMR+aoKX6KPHhgZZQToyj4ilX27zoCoqaoqGGPUh5/5Bv/wuBdUKhkAr+5EMWa2JvHTuaMbz0+KbRYxOUHPAtklqucgtocQtqrqdjFyoUM/AY1PUOy4IZnz2n+YEu+RzFMT2ZONJpTLqYvOwIdF5G0AWPkAIQRtyBvnw1XkAgSpAYpqyBTvYRPBFTZsqOlrOm4W+Lwttr9O1TwtRn8paFWUNwb0SiNyEsgKkOtsEu6slYd/9dKGcj3z3+KD3STGdJti27+J8CxIVdEukgRFTwT2GZTzRoMgIAKiD3LX8IvkT7RMWhogIQQAsdEZwZrbjTfg/bOqLEc0EeH+4JOv+zkn/ZD+fs/ittNdMEtx7otaq11Jf//XAZg3L0epZHluc7pgK+w2n6mNVigY4/xlKvq3Yu3xJIlirYj3XxCx30kq1YKBE4GzsXZppkMbsCZVqL2plH61kwUAv3Loyvzi1q/FiTvbCG8Mytu96L15scNxRe+lsbKDgUniO0NUXHCWEj6FlYXBh1liTC4V5+ZU4HTJ5d5MHIMqBG1if9znwBj1VQdB4il1MlsqifQhV4u/q8a8mVrtp85FN1SrsoM1Q9tgqqESdZ/7DuJgEJ5U7z1Ck+3peJf48EwyuHaYDRug2JGqSNGpKjL1uoKx1Q+afNONWq3e731lgVP792goSNBbaoP3PgI8Umey7e7sEQ2341yzxf+9h/fyWZQ+5NVOlvGXU71n3aPAo5MV7RQfMtXZHlAWtTXbYPrUmf9O7Lep141izFkYg8a+zw8OfRbA9nR8Q5QPoxgMjeyPXWdMQENqJFtefEmd9O971m1N4C/qBuc4OSZSEibq6bg4wEfUaBsm45sq4txJYsyd6hTX3b48iP6EoAtRBaWWtST09kJfX4gWtb1Vsf+gcbzRJ24RedOIcBber6kNDv+augOwcaNhZCTxA2tWuO6OAYSLJOfe44rtlWRhdDm9C8OrPc5SR+oOl0p2/GfCTZZ64I729pmup7PXBfuoiPyFev+tROI/ELRfGvKiSfJtPzj02XobPnZXKnwbI4jI+3KL206nXE6y9qeH+gbq0iRoZS/jTZdF1F3W+hiXFE5y3QvuUeRWETkF768MSXgPaIWgL0iSvD/U4i6N46+AmW+i/A0YsxQfADmKure0apWBXhMS+UuiSEzir6Ox8UXnQxlr5qqYLwFCL2n8Jx2L0NtrFF5ENdE4eZB87gPOxn9DX99hQ5Y0VtLf78d/6oua6oG7P22fZRukjHAtwl2Jkbf4FWsut4nrknz+Oh0bu92vHP7LLEYTWL/eUi4noroJEUBm+kRumrGorTlTJ1NVUt0zQedgstc63Sq4ifFCPeaRTZhb2FqwcXKHij6nQZcmy9eclNTsHeLkasSMEWRxPDB8mx8YWuUHhj+eJPZ1WqtdnyX+UPQYCgVLGhpI6ByYI9b8tVaqv4gHh29ytR0foyH/Bqrxv/rtYwOpmpq0Im9VoZ6O2Iz3FZ8kF2gc/1bh3XCY2Cx7Qbr+tPlZ47bqHQh5qek74/Lw/QDRovZL1UY3axz/ItkV/gqQLJilnLHBswFRzIMSJx4NKlHUWU3i9wFf3i3wl7nUAdkhqeuMaHhhL2ObWMjdR6Cn/WzE3iWJvy8ZHLoYwHa3XyCEWxDToNXaBb687j5aWiJOPTWd4P7+7R4+aYvtcyWXu0xCOJpmGiDzYxpChHVWQthli50lnPk7arUnksboCgaHE5YunUr4nTsFQALbcXYmzcObZGv7L4ncn9hF7YsPF8kyPUolQ7mc2K1H99LQtJgg343Lw/dTKDS4Ymev5hpu1ji5NYndfNatS2MU9VxSPwFQP+eEH6LhacQ4VINiXgfsJUJqdqGaEk7NvgziVGUsbWmyyo2E8EJi4vfS/c45UXf7V8RF/6YivybxPb68bhmlkmVkJB6XnmlkV0DuIEkUkdPt88mCiaGECkmyDSOdYuV2NIxqEv6a/yg/Uzd+9zAqJXLY5zuKEvg/EkVIIm87fMnS25uuqO/uXCLGfkqr1VuSFyo3uGLrOTZKVtGY+6xUal/xA0OXUC77LNQ+DQHWW5AcAKoGDWdTam2sJ/Km6TmdQFUwoTbN/QmkcRd1o/kWce4sVb3Hkn+HlfzPNYo+qom/3q9Y05qsHF49bQpj4cI0Km1UUFWMiBh5fdr2vBz3rNsK8mWMHSPoQxr79/nB4bv2I8GaiHMgemEcous1TlDROYcvWcbD3eHTKF5DWOuOyX+TXP4+Ud7K6Nin44E1Hx9PqO315WlaJgREpN1tNX9IlsgbL5JJGhN0E6qe4GOb6H8A9eTg7sjsnCCcgrWItZdJzi0HdmgtOc8PrPkkEPaY68qy2BrMbIwxIBDCsQBsbFSAJHFfttXaWQnVhX7V2h/Ry0uXlE4gWz+TWHOXjo1VBGZTbX6eOBkTkcsOZ5tFABWkShRZ45NvauIf1+CviJCfVAfXbswiq3vK8mar9zfEWux4TAyz67t4VEzTbqVTskk8OPSA7VpwHgRbLa97NLv7UiJKSrT1hpaWKFh7r1Rrf4toThO/Prij+lm2rEppXo71wMaNSkuLGd9VUM9zZQQVwlMEGcXaJtI9TpJNvFAu76xCfRz72mKSPvPy1Y9rsX2TiOQ5eRNsNVUgdziTBQANeoMk8TYN3OTnnLiS/v5aFerZ370vYci+aBG9HRfNx8cxYEXDnkL/CogfXH1P9n+qpnp707UsE1+0viRRuMmnq5mmon/D3tUYq9IYybPPNOFSz1ZhS9onQl/mDab2ST27vj8QjLEonnnrqqxubwSePbz3DU2HQsGxsBz2axNXuuyRxp72E2pB7pCGfJtUKmvi3FHns2xZfdX9NEseew1332059dQwrcgvFJyNat3izZlYHEqkqhEimvUZREUnzW066SI1g/6mMYkGdpTL2+s3TXfbFca4ryNAEq5KVg596SDWHAPgujt+q/AExnxWhBX48OPDXrIw+evu60vjD+V91BivKQrI2IrhzTPa2v6samqXO5/cEi9bVt9LM536MmzYkAbcRkagvX1W1KingTkzCB9DOUo0OQ6bO1oiQRMPIYwK7ECxSJbEEwKKQcY3wgmK91DdZZMZrrujJsIPFW5R1TcB9XX46fPubTfAvt+XqupTYm0nwf87LhIk/Pj3T7IcGF5KjOmIIvU9zZCezIC4ReLDYiL7FkEIcfJzkfArUdmqRp5Qrw97CQ9g4p1sY5S5cw2znlA2NiozZyo7dwpzdxhm5dK+XjxFGBtrNKZ6nhjzTkFOBYpAE4pijZEkXBoPDt06eSwvC5nqtV0d75KcuxMjUK09mjhbPEKW/Uf9FIZ6dHgCk/cmL2g5weYbrxH4K+AFNPwswLdM0E3J4NrhQz0ot7BzPlbvBubgnGgtvt4PDn/yINWQUChY5/yH1HKSV7mJ5asfP0KWg0ddyogrdn4C4TNq9Cnx3JhU9B8ZHp66o/CleaV0S8bLUxmlkmHLlohyuWILnUslL7eT+LwKT4mxJ4YkeX8YXPv9vZzQcCCQI2Q5GGSut+tqa1NjrpN8boFWat/0Fb16nCS9GDaU0vc8dWnngWJ8M7/tbl0ixn0f647Ravx5H8J3XWR/BNocufgtY8t++uRBEaZO7JTQr/ypDoctshdpix2LXHfHgO3pfND1dFz1kvuH8mOULLwPhYJzXR1XuZ5OdX9UUFds/1S9UNTV/t/cHy9UV+z4yORxHsF/Hcb3/9hi+xdyXe1vnnyNQ02SyRNeePsxrqfjx+78orpix3NRV9sHgTopDEvOOcp1d+ywXe3XTbp+SPD74DofaqREWNrS5CqN3yOEfO3c4Ws5t1egTw6huK6TLo3VdHYeaxrDBUblOjCzqFRvttb8XXX5UHoEyLxsv1EwDtRgDv3cHr65oVcK2XqRqJp/Nw25C4DV9BFYtepQnNaUqppUGqQR1yWn5XPFzpLL6y9MlL9ZkceS2HckA0OXVZevfjwrG7IAsEbBXEguN1NEnjzIsRzBQaOUntsSFdtvtMX2p9NrmQp4eZBJOwN3V1vF1hNtd0efXdT5G/dH56rt6dwUdXVcNtlumdRn2sY55xxluzsfdosW7KBwzkmT7h0SHFFDLxdbCgJlFB4Ta4+nq+MM+vsnjreo2wh72gXQ3Kzj3kUfyqSjDPjT9llup3xAhbcJXEoURZrEQ8T+S967f/blcrpMsxdD33gMxdDSYhkZie0s+1XJ505ndOwjlA/SE5oGR1znl4s0d6P5QuG0JEr+XZDjNegHI2fun7Rhb9/o7Dw235TMSWLzJhE+oMjbEJolF80mScDrD9TY7/kV9/6Qurs9NUs+cVQr4Irtn2BG0/XsGr05WTl82T4y6geEI2Q5GBTmzbTRsV8Q5MOgRlV/DawyKv8ZRJ8D0g319QQhIMgZGDpRWhFm42y6101DWZBtQcMPgpF7s620WT+TdiYAUyRGa2ujnWk/L9Z+XL3/n/7Y135q0ub6Q7rL9AhZDhzjhxBGPa1nQjRf1ReBBSBzUM1lOwWlvqA6QwzUFNaLcqvasMEm8lS2LWMy6rmmyYG8iZxUoXCMdclViLkYDc+T+F5fXrdst3KHEEfIcnCQ3RJ2ixbNoFZrbIzinFatxSVGjbUkcRBjVIL3Y1ZifMMO6jYIpLZO/YSmvUsGMcW29wimFyONJoTPxSuH/wnYXQId8oc9goPH5MDXy8n0jofT5+k+DFEBaOhqO8Vb0+HRGRaIt1W/M34+3f6fR3PA+H/djqL+7foulAAAAABJRU5ErkJggg==" class="sig-img" alt="Mamun Signature">
+                <div class="sig-line">কর্তৃপক্ষের স্বাক্ষর ও সিল (Authorized Sign)</div>
+            </div>
+        </div>
+
+        <div class="inv-footer">
+            K&amp;F INTERNATIONAL — GLOBAL IMPORT &amp; EXPORT PARTNER | THANK YOU FOR YOUR BUSINESS
+        </div>
+    </div>
+</div>
+
+<script>
+    var serial = 1;
+    try {
+        var s = localStorage.getItem('knf_inv_serial');
+        if (s) serial = parseInt(s, 10) || 1;
+    } catch(e) {}
+
+    function setSerialNum() {
+        var str = (serial < 10 ? '0' : '') + serial;
+        var el = document.getElementById('invNoInput');
+        if (el) el.value = 'INV-2026-' + str;
+        calc();
+    }
+
+    function nextSerial() {
+        serial++;
+        try { localStorage.setItem('knf_inv_serial', serial); } catch(e) {}
+        setSerialNum();
+    }
+
+    function printBill() {
+        window.print();
+        setTimeout(nextSerial, 1000);
+    }
+
+    function addRow(desc, qty, rate) {
+        var container = document.getElementById('itemsContainer');
+        var div = document.createElement('div');
+        div.className = 'item-row';
+        div.innerHTML = '<input type="text" class="form-control inp-desc" placeholder="পণ্যের বিবরণ লিখুন" value="' + (desc||'') + '" oninput="calc()">' +
+            '<input type="number" class="form-control inp-qty" placeholder="পরিমাণ" value="' + (qty||'') + '" min="1" step="any" oninput="calc()">' +
+            '<input type="number" class="form-control inp-rate" placeholder="দর (৳)" value="' + (rate||'') + '" min="0" step="any" oninput="calc()">' +
+            '<span class="i-total-display">৳ 0.00</span>' +
+            '<button type="button" class="btn-del" onclick="delRow(this)">✖</button>';
+        container.appendChild(div);
+        calc();
+    }
+
+    function delRow(btn) {
+        var rows = document.querySelectorAll('.item-row');
+        if (rows.length > 1) {
+            btn.parentElement.remove();
+            calc();
+        } else {
+            alert('কমপক্ষে ১টি আইটেম রাখতেই হবে!');
+        }
+    }
+
+    function numToWords(num) {
+        num = Math.round(num);
+        if (num === 0) return "Zero Taka Only.";
+        var ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+        var tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+        function convert(n) {
+            if (n < 20) return ones[n];
+            if (n < 100) return tens[Math.floor(n/10)] + (n%10 !== 0 ? " " + ones[n%10] : "");
+            if (n < 1000) return ones[Math.floor(n/100)] + " Hundred" + (n%100 !== 0 ? " " + convert(n%100) : "");
+            return "";
+        }
+        var str = "";
+        var crore = Math.floor(num / 10000000); num %= 10000000;
+        var lakh = Math.floor(num / 100000); num %= 100000;
+        var thousand = Math.floor(num / 1000); num %= 1000;
+        if (crore > 0) str += convert(crore) + " Crore ";
+        if (lakh > 0) str += convert(lakh) + " Lakh ";
+        if (thousand > 0) str += convert(thousand) + " Thousand ";
+        if (num > 0) str += convert(num);
+        return str.trim() + " Taka Only.";
+    }
+
+    function calc() {
+        var brandEl = document.getElementById('brandInput');
+        if (brandEl && document.getElementById('prevBrandSubtitle')) {
+            document.getElementById('prevBrandSubtitle').textContent = brandEl.value;
+        }
+        var invNo = document.getElementById('invNoInput').value.trim();
+        document.getElementById('prevInvNo').textContent = invNo || '........................';
+        document.getElementById('prevDate').textContent = document.getElementById('dateInput').value || '................';
+        var name = document.getElementById('nameInput').value.trim();
+        document.getElementById('prevName').textContent = name || '...............................................................';
+        document.getElementById('prevSigName').textContent = (name.split('(')[0].trim()) || '-';
+        document.getElementById('prevPhone').textContent = document.getElementById('phoneInput').value.trim() || '..............................';
+        document.getElementById('prevAddress').textContent = document.getElementById('addressInput').value.trim() || '...............................................................................................';
+
+        var rows = document.querySelectorAll('.item-row');
+        var tbody = document.getElementById('prevTableBody');
+        tbody.innerHTML = '';
+        var subtotal = 0;
+
+        for (var idx = 0; idx < rows.length; idx++) {
+            var row = rows[idx];
+            var desc = row.querySelector('.inp-desc').value.trim();
+            var qty = parseFloat(row.querySelector('.inp-qty').value) || 0;
+            var rate = parseFloat(row.querySelector('.inp-rate').value) || 0;
+            var total = qty * rate;
+            subtotal += total;
+
+            row.querySelector('.i-total-display').textContent = '৳ ' + total.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            var tr = document.createElement('tr');
+            tr.innerHTML = '<td style="text-align: center; font-weight: 700;">0' + (idx + 1) + '</td>' +
+                '<td><strong style="color: #0f172a;">' + (desc || '........................................................................') + '</strong></td>' +
+                '<td style="text-align: center; font-weight: 600;">' + (qty ? qty + ' Pcs' : '-') + '</td>' +
+                '<td style="text-align: right;">' + (rate ? rate.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '-') + '</td>' +
+                '<td style="text-align: right; font-weight: 800; color: var(--primary);">' + (total ? total.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '0.00') + '</td>';
+            tbody.appendChild(tr);
+        }
+
+        var discount = parseFloat(document.getElementById('discountInput').value) || 0;
+        var paid = parseFloat(document.getElementById('paidInput').value) || 0;
+        var net = Math.max(0, subtotal - discount);
+        var due = Math.max(0, net - paid);
+
+        document.getElementById('prevSubtotal').textContent = '৳ ' + subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('prevDiscount').textContent = '৳ ' + discount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('prevNet').textContent = '৳ ' + net.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('prevPaid').textContent = '৳ ' + paid.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('prevDue').textContent = '৳ ' + due.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('prevWords').textContent = numToWords(net);
+    }
+
+    // Immediate Execution without race conditions
+    var today = new Date();
+    var dd = (today.getDate() < 10 ? '0' : '') + today.getDate();
+    var mm = ((today.getMonth() + 1) < 10 ? '0' : '') + (today.getMonth() + 1);
+    document.getElementById('dateInput').value = dd + ' / ' + mm + ' / ' + today.getFullYear();
+    
+    addRow('', 1, 0);
+    setSerialNum();
+</script>
+</body>
+</html>
